@@ -1,0 +1,16 @@
+# RP Cut
+
+> RP Cut is a web-based video cutter and clip downloader that trims public YouTube videos (and downloads public Instagram, Facebook, and Spotify links) to exact timestamps using yt-dlp and FFmpeg.
+
+Note: `llms.txt` is an optional community convention for non-Google AI readers. Google Search does not require or use `llms.txt`.
+
+## Primary Page
+- [RP Cut — Video Cutter & Downloader](https://example.com/): Interactive video trimmer with dual-handle timeline, live 9:16/1:1/4:5 crop preview, face-tracking crop, styled burned-in captions, chapter quick-cuts, and transcript keyword search.
+
+## Key Facts
+- Supported platforms: YouTube (videos and Shorts), Instagram (public Reels and video posts), Facebook (public videos and `fb.watch` links), Spotify (public track audio matching via YouTube).
+- Video formats: MP4, MKV, WebM (Best, 4K/2160p, 2K/1440p, 1080p, 720p, 480p, 360p) and palette-optimized animated GIF (max 30 seconds).
+- Audio formats: MP3 (192 kbps), M4A (192 kbps), WAV (PCM lossless), FLAC (lossless).
+- Editing controls: frame-accurate FFmpeg re-encode or fast stream copy, aspect ratio crop/letterbox (`original`, `9:16`, `1:1`, `4:5`), optional smart face-tracking crop, optional burned-in `.ass` styled captions (`bold`, `highlight`, `minimal`), speed (`0.5x`–`2.0x`), fade-in/out (`0`–`10s`), EBU R128 loudness normalization, and `.SRT`/`.VTT` subtitle downloads.
+- Limits: 10-minute default max trimmed clip, 30-second max GIF, 1-hour max untrimmed download, 500 MB max source download; completed files auto-delete after ~15 minutes by default.
+- Restrictions: Only public, non-DRM media is supported. Private accounts, logins, paywalls, and live streams are not supported.

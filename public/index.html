@@ -3,254 +3,1017 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Universal Video Downloader</title>
+    <title>YouTube Video Cutter &amp; MP4/MP3 Downloader | RP Cut</title>
+    <meta name="description" content="Trim public YouTube videos to exact timestamps and download 4K/1080p MP4, MKV, WebM, MP3, WAV, FLAC, or GIF clips with live 9:16 crop and styled captions.">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <meta name="theme-color" content="#0F0F0F">
+    <script src="js/theme-init.js"></script>
+    <link rel="canonical" href="https://example.com/">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="manifest" href="site.webmanifest">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="RP Cut">
+    <meta property="og:title" content="YouTube Video Cutter &amp; MP4/MP3 Downloader | RP Cut">
+    <meta property="og:description" content="Trim public YouTube videos to exact timestamps and download 4K/1080p MP4, MKV, WebM, MP3, WAV, FLAC, or GIF clips with live 9:16 crop and styled captions.">
+    <meta property="og:url" content="https://example.com/">
+    <meta property="og:image" content="https://example.com/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="RP Cut — Video Cutter and Downloader with waveform timeline and exact timestamp trim handles">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="YouTube Video Cutter &amp; MP4/MP3 Downloader | RP Cut">
+    <meta name="twitter:description" content="Trim public YouTube videos to exact timestamps and export 4K/1080p MP4, MKV, WebM, MP3, WAV, FLAC, or GIF clips with live 9:16 crop preview.">
+    <meta name="twitter:image" content="https://example.com/og-image.png">
+    <meta name="twitter:image:alt" content="RP Cut — Video Cutter and Downloader interface preview">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://example.com/#website",
+          "name": "RP Cut",
+          "url": "https://example.com/",
+          "description": "Web-based YouTube video cutter, audio extractor, and social clip downloader powered by yt-dlp and FFmpeg."
+        },
+        {
+          "@type": "WebApplication",
+          "@id": "https://example.com/#app",
+          "name": "RP Cut — Video Cutter & Downloader",
+          "url": "https://example.com/",
+          "image": "https://example.com/og-image.png",
+          "applicationCategory": "MultimediaApplication",
+          "operatingSystem": "Any (web browser)",
+          "browserRequirements": "Requires JavaScript and a modern browser.",
+          "isAccessibleForFree": true,
+          "description": "Trim public YouTube videos (plus Instagram, Facebook, and Spotify links) to exact timestamps and export MP4, MKV, WebM, MP3, M4A, WAV, FLAC, or GIF clips with live 9:16 crop preview, face-tracking, and styled burned-in captions.",
+          "featureList": [
+            "Dual-handle video trim slider with live audio waveform and filmstrip hover preview",
+            "MP4, MKV, WebM video exports from 360p up to 4K plus Best Available",
+            "MP3, M4A, WAV, and FLAC audio extraction",
+            "Palette-optimized animated GIF creator up to 30 seconds",
+            "Live 9:16, 1:1, and 4:5 aspect ratio crop overlay with optional face-tracking",
+            "Styled burned-in captions and SRT/VTT transcript search",
+            "Frame-accurate FFmpeg re-encode or fast stream copy",
+            "YouTube chapter quick-cut pills, clip speed, fade-in/out, and EBU R128 loudness normalization"
+          ]
+        }
+      ]
+    }
+    </script>
 </head>
 <body>
-    <div class="spline-container">
-        <iframe src="https://my.spline.design/spaceparticlesanimation-UGnU6SB7nUK6sFI6N5WzasEx" frameborder="0" width="100%" height="100%" id="aura-spline"></iframe>
-    </div>
+    <!-- A. Top Navigation Bar -->
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="#cutter" class="brand" aria-label="RP Cut home">
+                <span class="brand-mark" aria-hidden="true">RP</span>
+                <div class="brand-copy">
+                    <span class="brand-title">RP Cut</span>
+                    <span class="brand-sub">Video Cutter &amp; Downloader</span>
+                </div>
+            </a>
 
-    <!-- Navbar -->
-    <nav class="app-navbar">
-        <div class="nav-logo">
-            <span class="nav-logo-icon">⬇</span>
-            <span class="nav-logo-text">RP</span>
-        </div>
-        <div class="nav-links">
-            <a href="#" class="nav-item active">
-                <img src="icons/youtube.png" class="nav-icon-img" alt="YouTube">
-                <span class="nav-text">YouTube</span>
-            </a>
-            <a href="#" class="nav-item">
-                <img src="icons/instagram.png" class="nav-icon-img" alt="Instagram">
-                <span class="nav-text">Instagram</span>
-            </a>
-            <a href="#" class="nav-item">
-                <img src="icons/facebook.png" class="nav-icon-img" alt="Facebook">
-                <span class="nav-text">Facebook</span>
-            </a>
-            <a href="#" class="nav-item">
-                <img src="icons/spotify.png" class="nav-icon-img" alt="Spotify">
-                <span class="nav-text">Spotify</span>
-            </a>
-        </div>
-        <div class="nav-actions">
-            <button class="nav-btn">Get App</button>
-        </div>
-    </nav>
+            <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+                <a href="#cutter" class="nav-link active">Video Cutter</a>
+                <a href="#how-it-works" class="nav-link">How It Works</a>
+                <a href="#formats" class="nav-link">Supported Formats</a>
+                <a href="#faq" class="nav-link">FAQ</a>
+            </nav>
 
-    <main class="glass-container">
-        <header>
-            <div class="brand-badge">BETA v2.0</div>
-            <h1>Universal <span class="highlight">Downloader</span></h1>
-            <p>Paste a link from YouTube or Instagram to get started</p>
-        </header>
+            <div class="topbar-right">
+                <button type="button" id="open-url-modal-btn" class="nav-paste-btn">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                        <path d="M12 5v14M5 12h14"/>
+                    </svg>
+                    <span>Paste Video URL</span>
+                </button>
 
-        <!-- How It Works Animated Card -->
-        <section class="hiw-card">
-            <div class="hiw-header">
-                <h2>How It Works</h2>
-                <p>Download media in 4 simple steps</p>
+                <div class="server-pill" id="server-status" data-tone="warn" aria-live="polite">
+                    <span class="status-dot warn" id="server-dot" aria-hidden="true"></span>
+                    <span id="server-label">Checking...</span>
+                </div>
+
+                <button
+                    type="button"
+                    id="theme-toggle"
+                    class="icon-btn theme-toggle"
+                    aria-label="Switch to light mode"
+                    aria-pressed="false"
+                    title="Switch to light mode"
+                >
+                    <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"/>
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                    </svg>
+                    <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                </button>
+
+                <button
+                    type="button"
+                    class="menu-toggle"
+                    id="menu-toggle"
+                    aria-expanded="false"
+                    aria-controls="site-nav"
+                    aria-label="Toggle navigation menu"
+                >
+                    <span class="menu-bar" aria-hidden="true"></span>
+                    <span class="menu-bar" aria-hidden="true"></span>
+                    <span class="menu-bar" aria-hidden="true"></span>
+                </button>
             </div>
-            
-            <div class="hiw-timeline-container">
-                <div class="hiw-line">
-                    <div class="hiw-line-fill"></div>
-                </div>
-                
-                <div class="hiw-step step-1">
-                    <div class="hiw-icon-wrapper">
-                        <span class="hiw-icon">🔗</span>
-                    </div>
-                    <div class="hiw-text">
-                        <h3>Paste Link</h3>
-                        <p>YouTube, FB, or Spotify</p>
-                    </div>
-                </div>
+        </div>
+    </header>
 
-                <div class="hiw-step step-2">
-                    <div class="hiw-icon-wrapper">
-                        <span class="hiw-icon">🎚️</span>
-                    </div>
-                    <div class="hiw-text">
-                        <h3>Format</h3>
-                        <p>Video or MP3 Audio</p>
-                    </div>
+    <main class="workspace">
+        <section class="hero-intro" aria-labelledby="hero-title">
+            <div class="hero-top">
+                <div class="hero-copy">
+                    <h1 id="hero-title" class="hero-title">YouTube Video Cutter &amp; Clip Downloader</h1>
+                    <p class="hero-lead">Paste a link to trim exact timestamps and download 4K/1080p MP4, MKV, WebM, MP3, M4A, WAV, FLAC, or GIF clips with live 9:16 crop preview.</p>
                 </div>
-
-                <div class="hiw-step step-3">
-                    <div class="hiw-icon-wrapper">
-                        <span class="hiw-icon spinning-gear">⚙️</span>
-                    </div>
-                    <div class="hiw-text">
-                        <h3>Processing</h3>
-                        <p>Auto-fix & Optimize</p>
-                    </div>
-                </div>
-
-                <div class="hiw-step step-4">
-                    <div class="hiw-icon-wrapper">
-                        <span class="hiw-icon download-bounce">⬇</span>
-                        <div class="hiw-check">✓</div>
-                    </div>
-                    <div class="hiw-text">
-                        <h3>Download</h3>
-                        <p>Ready to save</p>
-                    </div>
-                </div>
+                <ul class="hero-badges" aria-label="Key capabilities">
+                    <li class="hero-badge">Frame-Accurate</li>
+                    <li class="hero-badge">9:16 Face-Track</li>
+                    <li class="hero-badge">Styled Captions</li>
+                    <li class="hero-badge">Auto-Delete 15m</li>
+                </ul>
             </div>
 
-            <div class="hiw-footer">
-                <p>💡 <b>Tip:</b> Spotify links use YouTube-matched audio for best quality</p>
+            <form class="hero-url-bar" id="hero-url-form" novalidate>
+                <div class="hero-url-input-wrap">
+                    <img id="hero-platform-icon" src="icons/youtube.png" alt="" width="20" height="20" class="hero-platform-icon">
+                    <input
+                        type="url"
+                        id="hero-url-input"
+                        class="hero-url-input"
+                        placeholder="Paste a YouTube, Instagram, Facebook, or Spotify URL..."
+                        autocomplete="off"
+                        spellcheck="false"
+                        aria-label="Paste video URL"
+                        aria-describedby="hero-url-error"
+                    >
+                </div>
+                <div class="hero-url-actions">
+                    <button type="button" id="hero-paste-btn" class="hero-paste-btn">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="9" y="2" width="6" height="4" rx="1"/>
+                            <path d="M9 4H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/>
+                        </svg>
+                        <span>Paste</span>
+                    </button>
+                    <button type="submit" id="hero-load-btn" class="hero-load-btn">
+                        <span>Load Video</span>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                            <polyline points="12 5 19 12 12 19"/>
+                        </svg>
+                    </button>
+                </div>
+            </form>
+            <p class="hero-url-error hidden" id="hero-url-error" role="alert"></p>
+        </section>
+
+        <!-- Global Alert Banner -->
+        <div id="error-banner" class="alert-banner alert-error hidden" role="alert" aria-live="assertive"></div>
+
+        <!-- 12-Column Responsive Workbench -->
+        <section id="cutter" class="workbench-grid" aria-label="Video cutter workspace">
+            <!-- Left Column (8 cols): Video Player + Dedicated Trimmer + Chapters/Captions -->
+            <div class="left-column">
+                <!-- B. Video Player Card -->
+                <article class="card player-card">
+                    <div class="player-header">
+                        <div class="player-title-group">
+                            <img id="player-platform-icon" src="icons/youtube.png" alt="" width="22" height="22" class="player-platform-icon">
+                            <div class="player-title-copy">
+                                <h2 class="player-title" id="media-title">Paste a video URL to start editing</h2>
+                                <p class="player-meta hidden" id="media-meta"></p>
+                            </div>
+                        </div>
+                        <button type="button" id="change-video-btn" class="btn-secondary-sm">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+                                <path d="M21 3v6h-6"/>
+                            </svg>
+                            <span>Change Video</span>
+                        </button>
+                    </div>
+
+                    <!-- 16:9 Preview Viewport + Non-blocking CropOverlay -->
+                    <div class="viewport" id="viewport">
+                        <div id="empty-stage" class="empty-stage">
+                            <div class="empty-icon-wrap" aria-hidden="true">
+                                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="2" y="4" width="20" height="16" rx="3"/>
+                                    <polygon points="10 9 16 12 10 15 10 9" fill="currentColor" stroke="none"/>
+                                </svg>
+                            </div>
+                            <p class="empty-heading">No video loaded yet</p>
+                            <p class="empty-copy">
+                                Paste a link from YouTube, Instagram, Facebook, or Spotify to preview, crop, and trim your clip.
+                            </p>
+                            <button type="button" id="empty-paste-btn" class="btn-accent-inline">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                                    <path d="M12 5v14M5 12h14"/>
+                                </svg>
+                                <span>Paste Video URL</span>
+                            </button>
+                        </div>
+
+                        <div id="yt-player-host" class="yt-player-host hidden">
+                            <div id="yt-player"></div>
+                        </div>
+
+                        <div id="static-preview" class="static-preview hidden">
+                            <img id="static-thumb" alt="Media preview thumbnail" width="1280" height="720" decoding="async" referrerpolicy="no-referrer">
+                            <div class="static-overlay">
+                                <span class="chip" id="static-platform-label">MEDIA</span>
+                                <p id="static-note" class="static-note"></p>
+                            </div>
+                        </div>
+
+                        <!-- Live Crop Overlay (pointer-events: none keeps player clickable) -->
+                        <div id="crop-overlay" class="crop-overlay hidden" aria-hidden="true">
+                            <div class="crop-mask crop-mask-left" id="crop-mask-left"></div>
+                            <div class="crop-mask crop-mask-right" id="crop-mask-right"></div>
+                            <div class="crop-guide" id="crop-guide">
+                                <span class="crop-label" id="crop-label">9:16 Vertical Crop Area</span>
+                            </div>
+                        </div>
+
+                        <div id="viewport-loading" class="viewport-loading hidden" aria-live="polite">
+                            <span class="spinner" aria-hidden="true"></span>
+                            <span>Loading video details...</span>
+                        </div>
+                    </div>
+
+                    <!-- Playback Controls Bar (Directly Below Video) -->
+                    <div class="playback-bar">
+                        <div class="playback-left">
+                            <button type="button" id="play-selection-btn" class="ctrl-btn" disabled>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <polygon points="6 4 20 12 6 20 6 4"/>
+                                </svg>
+                                <span id="play-selection-label">Play Selection</span>
+                            </button>
+                            <button type="button" id="loop-btn" class="ctrl-btn" aria-pressed="false" disabled>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M17 2l4 4-4 4"/>
+                                    <path d="M3 11v-1a4 4 0 0 1 4-4h14"/>
+                                    <path d="M7 22l-4-4 4-4"/>
+                                    <path d="M21 13v1a4 4 0 0 1-4 4H3"/>
+                                </svg>
+                                <span>Loop Video</span>
+                            </button>
+                        </div>
+
+                        <div class="playback-right">
+                            <div class="volume-group">
+                                <button type="button" id="mute-btn" class="icon-btn" aria-pressed="false" aria-label="Mute preview" disabled>
+                                    <svg class="icon-vol-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                                    </svg>
+                                    <svg class="icon-vol-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                                        <line x1="23" y1="9" x2="17" y2="15"/>
+                                        <line x1="17" y1="9" x2="23" y2="15"/>
+                                    </svg>
+                                </button>
+                                <input type="range" id="volume-slider" class="volume-slider" min="0" max="100" value="100" aria-label="Preview volume" disabled>
+                            </div>
+
+                            <div class="playback-divider" aria-hidden="true"></div>
+
+                            <label class="speed-control">
+                                <span>Playback</span>
+                                <select id="playback-speed-select" class="compact-select" aria-label="Preview playback speed" disabled>
+                                    <option value="0.5">0.5x</option>
+                                    <option value="0.75">0.75x</option>
+                                    <option value="1" selected>1.0x</option>
+                                    <option value="1.25">1.25x</option>
+                                    <option value="1.5">1.5x</option>
+                                    <option value="2">2.0x</option>
+                                </select>
+                            </label>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- C. Dedicated Trimmer Card -->
+                <article class="card trimmer-card" id="trimmer-card">
+                    <div class="trimmer-header">
+                        <div class="trimmer-heading-group">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="accent-icon" aria-hidden="true">
+                                <circle cx="6" cy="6" r="3"/>
+                                <circle cx="6" cy="18" r="3"/>
+                                <line x1="20" y1="4" x2="8.12" y2="15.88"/>
+                                <line x1="14.47" y1="14.48" x2="20" y2="20"/>
+                                <line x1="8.12" y1="8.12" x2="12" y2="12"/>
+                            </svg>
+                            <h2 class="card-heading" id="trimmer-instruction">Drag handles to trim video (Max 10 min)</h2>
+                        </div>
+                        <div class="playhead-chip-group">
+                            <span class="preview-asset-note hidden" id="timeline-preview-status">Building waveform...</span>
+                            <div class="playhead-chip">
+                                <span>Playhead</span>
+                                <span class="mono-tc" id="playhead-readout">00:00:00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Visual Timeline with Filmstrip, Real Waveform Canvas & Hover Preview -->
+                    <div class="timeline-shell is-disabled" id="timeline-shell">
+                        <div class="timeline-hover-tip hidden" id="timeline-hover-tip" aria-hidden="true">
+                            <div class="hover-frame" id="timeline-hover-frame"></div>
+                            <span class="hover-time mono-tc" id="timeline-hover-time">00:00:00</span>
+                        </div>
+                        <div class="timeline-ruler" id="timeline-ruler" aria-hidden="true"></div>
+                        <div class="timeline-track" id="timeline-track">
+                            <div class="timeline-filmstrip hidden" id="timeline-filmstrip" aria-hidden="true"></div>
+                            <div class="timeline-waveform" id="timeline-waveform-fallback" aria-hidden="true"></div>
+                            <canvas class="timeline-waveform-canvas hidden" id="timeline-waveform-canvas" aria-hidden="true"></canvas>
+                            <div class="timeline-mask timeline-mask-left" id="mask-left"></div>
+                            <div class="timeline-mask timeline-mask-right" id="mask-right"></div>
+                            <div class="timeline-selection" id="timeline-selection"></div>
+                            <div class="timeline-playhead" id="timeline-playhead"></div>
+
+                            <button
+                                type="button"
+                                class="timeline-handle handle-start"
+                                id="handle-start"
+                                role="slider"
+                                aria-label="Start time handle"
+                                aria-valuemin="0"
+                                aria-valuemax="100"
+                                aria-valuenow="0"
+                                aria-valuetext="00:00:00"
+                                disabled
+                            ></button>
+                            <button
+                                type="button"
+                                class="timeline-handle handle-end"
+                                id="handle-end"
+                                role="slider"
+                                aria-label="End time handle"
+                                aria-valuemin="0"
+                                aria-valuemax="100"
+                                aria-valuenow="100"
+                                aria-valuetext="00:00:00"
+                                disabled
+                            ></button>
+                        </div>
+                        <div class="floating-badge-track">
+                            <span class="selection-duration-pill hidden" id="selection-duration-pill">0s Selected</span>
+                        </div>
+                    </div>
+
+                    <!-- Timestamp Inputs & Action Row -->
+                    <div class="trim-actions-row">
+                        <div class="tc-group">
+                            <label for="start-input" class="field-label">Start Time</label>
+                            <div class="tc-input-wrap">
+                                <input
+                                    type="text"
+                                    id="start-input"
+                                    class="tc-input mono-tc"
+                                    placeholder="00:00:00"
+                                    inputmode="text"
+                                    aria-describedby="trim-validation-msg"
+                                >
+                                <button type="button" id="set-start-btn" class="set-pin-btn" disabled title="Snap Start Time to current playhead">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                                        <circle cx="12" cy="10" r="3"/>
+                                    </svg>
+                                    <span>Set Current</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="tc-group">
+                            <label for="end-input" class="field-label">End Time</label>
+                            <div class="tc-input-wrap">
+                                <input
+                                    type="text"
+                                    id="end-input"
+                                    class="tc-input mono-tc"
+                                    placeholder="00:00:00"
+                                    inputmode="text"
+                                    aria-describedby="trim-validation-msg"
+                                >
+                                <button type="button" id="set-end-btn" class="set-pin-btn" disabled title="Snap End Time to current playhead">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                                        <circle cx="12" cy="10" r="3"/>
+                                    </svg>
+                                    <span>Set Current</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="trim-utilities">
+                            <button type="button" id="preview-cut-btn" class="util-btn" disabled>Preview Cut</button>
+                            <button type="button" id="reset-trim-btn" class="util-btn">Reset Trim</button>
+                            <button type="button" id="copy-link-btn" class="util-btn">Copy Link</button>
+                        </div>
+                    </div>
+
+                    <p class="trim-msg hidden" id="trim-validation-msg" role="status"></p>
+
+                    <div class="shortcut-strip" aria-label="Keyboard shortcuts">
+                        <span><kbd>Space</kbd> Play/Pause</span>
+                        <span><kbd>I</kbd> Start</span>
+                        <span><kbd>O</kbd> End</span>
+                        <span><kbd>P</kbd> Preview</span>
+                        <span><kbd>L</kbd> Loop</span>
+                        <span><kbd>M</kbd> Mute</span>
+                        <span><kbd>←</kbd>/<kbd>→</kbd> ±1s</span>
+                    </div>
+                </article>
+
+                <!-- Chapters Quick-Cut (Shown when video has chapters) -->
+                <article class="card sub-card hidden" id="chapters-panel">
+                    <div class="sub-card-head">
+                        <h3 class="sub-card-title">Video Chapters</h3>
+                        <span class="chip" id="chapters-count">0</span>
+                    </div>
+                    <p class="helper-text">Click any chapter to automatically set Start and End times.</p>
+                    <div class="chapters-list" id="chapters-list"></div>
+                </article>
+
+                <!-- Captions & Transcript Search (Shown when captions exist) -->
+                <article class="card sub-card hidden" id="captions-panel">
+                    <div class="sub-card-head">
+                        <h3 class="sub-card-title">Captions &amp; Transcript Search</h3>
+                        <span class="chip hidden" id="transcript-count">0 lines</span>
+                    </div>
+                    <div class="captions-toolbar">
+                        <select id="subtitle-lang-select" class="field-select" aria-label="Subtitle language"></select>
+                        <button type="button" id="load-transcript-btn" class="btn-secondary-sm">Load Transcript</button>
+                        <button type="button" id="dl-srt-btn" class="btn-secondary-sm">.SRT</button>
+                        <button type="button" id="dl-vtt-btn" class="btn-secondary-sm">.VTT</button>
+                    </div>
+                    <div id="transcript-search-wrap" class="hidden">
+                        <input
+                            type="search"
+                            id="transcript-search-input"
+                            class="field-input"
+                            placeholder="Search spoken words to jump and clip..."
+                            aria-label="Search transcript"
+                        >
+                        <ul class="transcript-list" id="transcript-list"></ul>
+                    </div>
+                </article>
+            </div>
+
+            <!-- D. Right Column (4 cols): Export Settings Sidebar -->
+            <aside class="right-column" aria-label="Export settings">
+                <div class="card sidebar-card">
+                    <div class="sidebar-header">
+                        <h2 class="sidebar-title">Export Settings</h2>
+                        <p class="sidebar-subtitle">Configure your final video</p>
+                    </div>
+
+                    <!-- 3-Tab Media Type Switcher -->
+                    <div class="media-type-tabs" role="tablist" aria-label="Media type">
+                        <button type="button" class="type-tab active" role="tab" aria-selected="true" data-media-type="video">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="2" y="5" width="14" height="14" rx="2"/>
+                                <path d="M16 10l6-3v10l-6-3z"/>
+                            </svg>
+                            <span>Video</span>
+                        </button>
+                        <button type="button" class="type-tab" role="tab" aria-selected="false" data-media-type="audio">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M9 18V5l12-2v13"/>
+                                <circle cx="6" cy="18" r="3"/>
+                                <circle cx="18" cy="16" r="3"/>
+                            </svg>
+                            <span>Audio Only</span>
+                        </button>
+                        <button type="button" class="type-tab" role="tab" aria-selected="false" data-media-type="gif">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3" y="5" width="18" height="14" rx="2"/>
+                                <circle cx="8.5" cy="10.5" r="1.5"/>
+                                <path d="M21 15l-5-5L5 21"/>
+                            </svg>
+                            <span>GIF</span>
+                        </button>
+                    </div>
+
+                    <!-- Video Format Selector -->
+                    <div class="field-block" id="video-format-block">
+                        <span class="field-label">Format</span>
+                        <div class="seg-track seg-3" role="radiogroup" aria-label="Video format">
+                            <button type="button" class="fmt-btn active" role="radio" aria-checked="true" data-mode="video">MP4</button>
+                            <button type="button" class="fmt-btn" role="radio" aria-checked="false" data-mode="mkv">MKV</button>
+                            <button type="button" class="fmt-btn" role="radio" aria-checked="false" data-mode="webm">WebM</button>
+                        </div>
+                    </div>
+
+                    <!-- Audio Format Selector -->
+                    <div class="field-block hidden" id="audio-format-block">
+                        <span class="field-label">Audio Format</span>
+                        <div class="seg-track seg-4" role="radiogroup" aria-label="Audio format">
+                            <button type="button" class="fmt-btn" role="radio" aria-checked="false" data-mode="mp3">MP3</button>
+                            <button type="button" class="fmt-btn" role="radio" aria-checked="false" data-mode="m4a">M4A</button>
+                            <button type="button" class="fmt-btn" role="radio" aria-checked="false" data-mode="wav">WAV</button>
+                            <button type="button" class="fmt-btn" role="radio" aria-checked="false" data-mode="flac">FLAC</button>
+                        </div>
+                    </div>
+
+                    <!-- GIF Options -->
+                    <div class="field-block hidden" id="gif-options-block">
+                        <span class="field-label">GIF Settings (Max 30s clip)</span>
+                        <div class="two-col">
+                            <div>
+                                <label for="gif-fps-select" class="helper-label">Frame Rate</label>
+                                <select id="gif-fps-select" class="field-select">
+                                    <option value="8">8 fps (Small)</option>
+                                    <option value="10">10 fps</option>
+                                    <option value="12" selected>12 fps (Balanced)</option>
+                                    <option value="15">15 fps</option>
+                                    <option value="20">20 fps</option>
+                                    <option value="24">24 fps (Smooth)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="gif-width-select" class="helper-label">Width</label>
+                                <select id="gif-width-select" class="field-select">
+                                    <option value="320">320 px</option>
+                                    <option value="480" selected>480 px</option>
+                                    <option value="640">640 px</option>
+                                    <option value="720">720 px</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Resolution Dropdown -->
+                    <div class="field-block" id="resolution-block">
+                        <label for="resolution-select" class="field-label">Resolution</label>
+                        <select id="resolution-select" class="field-select">
+                            <option value="best">Best Available</option>
+                            <option value="2160">4K – Ultra HD (2160p)</option>
+                            <option value="1440">2K – Quad HD (1440p)</option>
+                            <option value="1080">1080p – Full HD</option>
+                            <option value="720" selected>720p – HD (Recommended)</option>
+                            <option value="480">480p – SD</option>
+                            <option value="360">360p – Data Saver</option>
+                        </select>
+                        <p class="helper-text" id="resolution-helper">Standard HD, fast processing</p>
+                    </div>
+
+                    <!-- Aspect Ratio 2x2 Visual Card Grid + Framing Style Toggle -->
+                    <div class="aspect-section" id="aspect-section">
+                        <div class="field-block">
+                            <span class="field-label">Aspect Ratio</span>
+                            <div class="aspect-grid" role="radiogroup" aria-label="Aspect ratio">
+                                <button type="button" class="ar-card active" role="radio" aria-checked="true" data-aspect="original">
+                                    <span class="ar-card-top">
+                                        <span class="ar-shape ar-16-9" aria-hidden="true"></span>
+                                        <span class="ar-selected-pill">
+                                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                                            Selected
+                                        </span>
+                                    </span>
+                                    <span class="ar-name">Original (16:9)</span>
+                                    <span class="ar-hint">Landscape</span>
+                                </button>
+
+                                <button type="button" class="ar-card" role="radio" aria-checked="false" data-aspect="9:16">
+                                    <span class="ar-card-top">
+                                        <span class="ar-shape ar-9-16" aria-hidden="true"></span>
+                                        <span class="ar-selected-pill">
+                                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                                            Selected
+                                        </span>
+                                    </span>
+                                    <span class="ar-name">9:16</span>
+                                    <span class="ar-hint">Shorts / Reels / TikTok</span>
+                                </button>
+
+                                <button type="button" class="ar-card" role="radio" aria-checked="false" data-aspect="1:1">
+                                    <span class="ar-card-top">
+                                        <span class="ar-shape ar-1-1" aria-hidden="true"></span>
+                                        <span class="ar-selected-pill">
+                                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                                            Selected
+                                        </span>
+                                    </span>
+                                    <span class="ar-name">1:1</span>
+                                    <span class="ar-hint">Square (Instagram)</span>
+                                </button>
+
+                                <button type="button" class="ar-card" role="radio" aria-checked="false" data-aspect="4:5">
+                                    <span class="ar-card-top">
+                                        <span class="ar-shape ar-4-5" aria-hidden="true"></span>
+                                        <span class="ar-selected-pill">
+                                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                                            Selected
+                                        </span>
+                                    </span>
+                                    <span class="ar-name">4:5</span>
+                                    <span class="ar-hint">Portrait (Feed)</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="field-block hidden" id="framing-block">
+                            <span class="field-label">Framing Style</span>
+                            <div class="seg-track seg-2" role="radiogroup" aria-label="Framing style">
+                                <button type="button" class="framing-btn active" role="radio" aria-checked="true" data-aspect-mode="crop">
+                                    Fill Screen (Crop to fit)
+                                </button>
+                                <button type="button" class="framing-btn" role="radio" aria-checked="false" data-aspect-mode="pad">
+                                    Fit Screen (Letterbox)
+                                </button>
+                            </div>
+                            <div class="toggle-row compact-toggle" id="smart-crop-row">
+                                <div class="toggle-copy">
+                                    <label for="smart-crop-check" class="toggle-label">Smart face-tracking crop</label>
+                                    <span class="info-tip" tabindex="0" title="Automatically tracks the speaker's face so they stay centered inside 9:16, 1:1, or 4:5 crops (falls back to center if no face is found)." aria-label="Automatically tracks the speaker's face to keep them centered.">i</span>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="smart-crop-check">
+                                    <span class="switch-slider" aria-hidden="true"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Burned-In Styled Captions (Video Only) -->
+                    <div class="field-block" id="captions-burn-block">
+                        <div class="toggle-row compact-toggle">
+                            <div class="toggle-copy">
+                                <label for="burn-captions-check" class="toggle-label">Burn-in styled captions</label>
+                                <span class="info-tip" tabindex="0" title="Renders punchy styled Shorts/Reels subtitles directly into the video file using pysubs2 and FFmpeg." aria-label="Renders styled subtitles directly into the video.">i</span>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="burn-captions-check">
+                                <span class="switch-slider" aria-hidden="true"></span>
+                            </label>
+                        </div>
+                        <div class="two-col hidden" id="burn-captions-options">
+                            <div>
+                                <label for="burn-lang-select" class="helper-label">Caption Language</label>
+                                <select id="burn-lang-select" class="field-select compact-adv">
+                                    <option value="en|0">English (en)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="burn-style-select" class="helper-label">Style</label>
+                                <select id="burn-style-select" class="field-select compact-adv">
+                                    <option value="bold" selected>Bold Shorts</option>
+                                    <option value="highlight">Highlight Box</option>
+                                    <option value="minimal">Clean Minimal</option>
+                                </select>
+                            </div>
+                        </div>
+                        <p class="helper-text hidden" id="burn-captions-hint"></p>
+                    </div>
+
+                    <!-- Cut Precision (shown only when stream copy is applicable) -->
+                    <div class="field-block hidden" id="cut-mode-block">
+                        <span class="field-label">Cut Precision</span>
+                        <div class="radio-stack">
+                            <label class="radio-row">
+                                <input type="radio" name="cut-mode" value="accurate" checked>
+                                <span>
+                                    <strong>Exact timestamps</strong>
+                                    <small>Frame-accurate re-encode</small>
+                                </span>
+                            </label>
+                            <label class="radio-row">
+                                <input type="radio" name="cut-mode" value="fast">
+                                <span>
+                                    <strong>Fastest cut</strong>
+                                    <small>Stream copy at nearest keyframe</small>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Collapsible Advanced Settings Accordion (Collapsed by Default) -->
+                    <details class="accordion" id="advanced-accordion">
+                        <summary class="accordion-trigger">
+                            <span>Advanced Settings</span>
+                            <svg class="accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="6 9 12 15 18 9"/>
+                            </svg>
+                        </summary>
+                        <div class="accordion-body">
+                            <div class="adv-grid">
+                                <div>
+                                    <label for="export-speed-select" class="helper-label">Clip Speed</label>
+                                    <select id="export-speed-select" class="field-select compact-adv">
+                                        <option value="0.5">0.5x</option>
+                                        <option value="0.75">0.75x</option>
+                                        <option value="1" selected>1.0x (Normal)</option>
+                                        <option value="1.25">1.25x</option>
+                                        <option value="1.5">1.5x</option>
+                                        <option value="2">2.0x</option>
+                                    </select>
+                                </div>
+                                <div id="fade-in-wrap">
+                                    <label for="fade-in-input" class="helper-label">Fade In (s)</label>
+                                    <input type="number" id="fade-in-input" class="field-select compact-adv" min="0" max="10" step="0.5" value="0">
+                                </div>
+                                <div id="fade-out-wrap">
+                                    <label for="fade-out-input" class="helper-label">Fade Out (s)</label>
+                                    <input type="number" id="fade-out-input" class="field-select compact-adv" min="0" max="10" step="0.5" value="0">
+                                </div>
+                            </div>
+
+                            <div class="toggle-row" id="normalize-wrap">
+                                <div class="toggle-copy">
+                                    <label for="normalize-audio-check" class="toggle-label">Auto-normalize volume</label>
+                                    <span class="info-tip" tabindex="0" title="Balances loudness automatically so quiet speech and loud peaks sound even (EBU R128)." aria-label="Balances loudness automatically so quiet speech and loud peaks sound even.">i</span>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="normalize-audio-check">
+                                    <span class="switch-slider" aria-hidden="true"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </details>
+
+                    <!-- Live Export Summary Box -->
+                    <div class="summary-box" id="summary-box">
+                        <span class="summary-label">Summary:</span>
+                        <p class="summary-text" id="summary-text">MP4 • 720p HD • Original (16:9) • Full video</p>
+                    </div>
+
+                    <!-- Primary CTA Button with Integrated Progress Bar -->
+                    <button type="button" id="download-btn" class="cta-btn">
+                        <span class="cta-progress-fill" id="cta-progress-fill" aria-hidden="true"></span>
+                        <span class="cta-content">
+                            <svg id="cta-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="6" cy="6" r="3"/>
+                                <circle cx="6" cy="18" r="3"/>
+                                <line x1="20" y1="4" x2="8.12" y2="15.88"/>
+                                <line x1="14.47" y1="14.48" x2="20" y2="20"/>
+                                <line x1="8.12" y1="8.12" x2="12" y2="12"/>
+                            </svg>
+                            <span id="cta-label">Cut &amp; Download MP4</span>
+                        </span>
+                    </button>
+                </div>
+
+                <!-- Completed Clip Ready Card -->
+                <div class="card result-card hidden" id="result-card" aria-live="polite">
+                    <div class="sub-card-head">
+                        <h3 class="result-heading">Your clip is ready</h3>
+                        <span class="chip chip-ok" id="result-mode-chip">MP4</span>
+                    </div>
+                    <p class="result-title" id="result-title"></p>
+                    <div class="health-grid">
+                        <div class="health-cell">
+                            <span class="health-k">Container</span>
+                            <span class="health-v" id="health-container">--</span>
+                        </div>
+                        <div class="health-cell">
+                            <span class="health-k">Video</span>
+                            <span class="health-v" id="health-video">--</span>
+                        </div>
+                        <div class="health-cell">
+                            <span class="health-k">Audio</span>
+                            <span class="health-v" id="health-audio">--</span>
+                        </div>
+                        <div class="health-cell">
+                            <span class="health-k">Duration</span>
+                            <span class="health-v mono-tc" id="health-duration">--</span>
+                        </div>
+                        <div class="health-cell">
+                            <span class="health-k">Size</span>
+                            <span class="health-v" id="health-size">--</span>
+                        </div>
+                        <div class="health-cell">
+                            <span class="health-k">Mode</span>
+                            <span class="health-v" id="health-cut-mode">--</span>
+                        </div>
+                    </div>
+                    <a id="save-file-link" href="#" class="save-cta">Save File to Device</a>
+                    <p class="expiry-note" id="expiry-note"></p>
+                </div>
+
+                <!-- Recent Session History -->
+                <div class="card history-card hidden" id="history-card">
+                    <div class="sub-card-head">
+                        <h3 class="sub-card-title">Recent Downloads</h3>
+                        <button type="button" id="clear-history-btn" class="link-btn">Clear</button>
+                    </div>
+                    <ul class="history-list" id="history-list"></ul>
+                </div>
+            </aside>
+        </section>
+
+        <!-- How It Works -->
+        <section id="how-it-works" class="info-section" aria-labelledby="how-title">
+            <div class="section-head">
+                <h2 id="how-title" class="section-title">How It Works</h2>
+                <p class="section-lead">Four simple steps from video link to finished clip.</p>
+            </div>
+            <ol class="steps-grid">
+                <li class="step-card">
+                    <span class="step-num">01</span>
+                    <h3>Paste Your Link</h3>
+                    <p>Click <strong>+ Paste Video URL</strong> and enter a public YouTube, Instagram, Facebook, or Spotify link.</p>
+                </li>
+                <li class="step-card">
+                    <span class="step-num">02</span>
+                    <h3>Drag to Trim</h3>
+                    <p>Use the red handles, <strong>Set Current</strong> markers, chapter pills, or transcript search to pick exact start and end times.</p>
+                </li>
+                <li class="step-card">
+                    <span class="step-num">03</span>
+                    <h3>Choose Format &amp; Frame</h3>
+                    <p>Switch between Video, Audio Only, or GIF. Crop live for 9:16 Shorts, 1:1 square, or 4:5 portrait feeds.</p>
+                </li>
+                <li class="step-card">
+                    <span class="step-num">04</span>
+                    <h3>Cut &amp; Save</h3>
+                    <p>Watch live progress right inside the download button, then save your verified file before the link expires.</p>
+                </li>
+            </ol>
+        </section>
+
+        <!-- Supported Formats -->
+        <section id="formats" class="info-section" aria-labelledby="formats-title">
+            <div class="section-head">
+                <h2 id="formats-title" class="section-title">Supported Formats</h2>
+                <p class="section-lead">Platforms, resolutions, audio formats, and trimming capabilities.</p>
+            </div>
+            <div class="table-wrap">
+                <table class="spec-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Platform</th>
+                            <th scope="col">Video &amp; GIF</th>
+                            <th scope="col">Audio Only</th>
+                            <th scope="col">Trimming</th>
+                            <th scope="col">Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="td-strong">YouTube</td>
+                            <td>MP4, MKV, WebM (Best / 4K / 2K / 1080p–360p) + GIF</td>
+                            <td>MP3, M4A, WAV, FLAC</td>
+                            <td><span class="pill-ok">Live Preview + Trim</span></td>
+                            <td>Public videos, Shorts, chapters, and .SRT/.VTT captions.</td>
+                        </tr>
+                        <tr>
+                            <td class="td-strong">Instagram</td>
+                            <td>MP4, MKV, WebM + GIF</td>
+                            <td>MP3, M4A, WAV, FLAC</td>
+                            <td><span class="pill-neutral">Timestamp</span></td>
+                            <td>Public Reels and video posts; private accounts cannot be fetched.</td>
+                        </tr>
+                        <tr>
+                            <td class="td-strong">Facebook</td>
+                            <td>MP4, MKV, WebM + GIF</td>
+                            <td>MP3, M4A, WAV, FLAC</td>
+                            <td><span class="pill-neutral">Timestamp</span></td>
+                            <td>Public Facebook videos and fb.watch short links.</td>
+                        </tr>
+                        <tr>
+                            <td class="td-strong">Spotify</td>
+                            <td>—</td>
+                            <td>MP3, M4A, WAV, FLAC</td>
+                            <td><span class="pill-muted">Full Track</span></td>
+                            <td>Public track metadata matched to official YouTube audio.</td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
         </section>
 
-        <section class="controls-area">
-            <div class="input-wrapper">
-                <div class="platform-icon" id="platform-icon">
-                    <span id="platform-icon-emoji">🔗</span>
-                    <img id="platform-icon-img" class="hidden" src="" alt="Platform">
-                </div>
-                <input type="text" id="urlInput" placeholder="https://..." autocomplete="off">
+        <!-- FAQ -->
+        <section id="faq" class="info-section" aria-labelledby="faq-title">
+            <div class="section-head">
+                <h2 id="faq-title" class="section-title">Frequently Asked Questions</h2>
+                <p class="section-lead">Plain-English answers about trimming, formats, limits, and privacy.</p>
             </div>
-
-            <div class="options-grid">
-                <div class="select-wrapper">
-                    <label>Format</label>
-                    <select id="formatSelect">
-                        <option value="video">Video (MP4)</option>
-                        <option value="audio">Audio (MP3)</option>
-                    </select>
-                </div>
-                <div class="select-wrapper">
-                    <label>Quality</label>
-                    <select id="qualitySelect">
-                        <option value="720">720p (HD)</option>
-                        <option value="360">360p (Data Saver)</option>
-                    </select>
-                </div>
-                <button id="downloadBtn">Download</button>
-            </div>
-        </section>
-
-        <!-- Status & Progress -->
-        <div id="status-container" class="status-card hidden">
-            <div class="status-header">
-                <span id="status-text">Initializing...</span>
-                <span id="progress-percent">0%</span>
-            </div>
-            <div class="progress-bar">
-                <div class="progress-fill" id="progress-fill"></div>
-            </div>
-        </div>
-
-        <div id="error-msg" class="error-card hidden"></div>
-
-        <!-- Result Card -->
-        <div id="result-card" class="result-card hidden">
-            <div class="media-preview">
-                <img id="thumbnail" src="" alt="Thumbnail">
-                <div class="play-icon">▶</div>
-            </div>
-            
-            <div class="media-info">
-                <h2 id="video-title">Video Title</h2>
-                <div class="meta-tags">
-                    <span id="uploader" class="tag">Channel</span>
-                    <span id="file-size" class="tag">Size: --</span>
-                </div>
-                
-                <div class="health-report" id="health-report">
-                    <div class="health-item">
-                        <span class="icon">📦</span>
-                        <span class="label">Format</span>
-                        <span class="value" id="health-container">MP4</span>
-                    </div>
-                    <div class="health-item">
-                        <span class="icon">🎬</span>
-                        <span class="label">Video</span>
-                        <span class="value" id="health-video">H.264</span>
-                    </div>
-                    <div class="health-item">
-                        <span class="icon">🎵</span>
-                        <span class="label">Audio</span>
-                        <span class="value" id="health-audio">AAC</span>
-                    </div>
-                </div>
-
-                <a id="download-link" href="#" class="primary-action">
-                    <span class="btn-icon">⬇</span> Save File
-                </a>
-            </div>
-        </div>
-
-        <!-- Recent History -->
-        <div id="history-section" class="history-card hidden">
-            <div class="history-header">
-                <h3>Recent Downloads</h3>
-                <button id="clearHistoryBtn" class="sm-btn">Clear</button>
-            </div>
-            <ul id="history-list">
-                <!-- Items injected here -->
-            </ul>
-        </div>
-
-        <!-- Supported Platforms Card -->
-        <section class="platforms-card">
-            <div class="platforms-header">
-                <h3>Supported Platforms</h3>
-                <p>Download video & audio from popular platforms</p>
-            </div>
-            <div class="platforms-grid">
-                <!-- YouTube -->
-                <div class="platform-tile">
-                    <div class="tile-icon yt-color">
-                        <img src="icons/youtube.png" class="tile-icon-img" alt="YouTube">
-                    </div>
-                    <div class="tile-content">
-                        <h4>YouTube</h4>
-                        <span class="tile-label">Video (H.264) + MP3</span>
-                    </div>
-                </div>
-                <!-- Instagram -->
-                <div class="platform-tile">
-                    <div class="tile-icon ig-color">
-                        <img src="icons/instagram.png" class="tile-icon-img" alt="Instagram">
-                    </div>
-                    <div class="tile-content">
-                        <h4>Instagram</h4>
-                        <span class="tile-label">Reels, Posts, Stories</span>
-                    </div>
-                </div>
-                <!-- Facebook -->
-                <div class="platform-tile">
-                    <div class="tile-icon fb-color">
-                        <img src="icons/facebook.png" class="tile-icon-img" alt="Facebook">
-                    </div>
-                    <div class="tile-content">
-                        <h4>Facebook</h4>
-                        <span class="tile-label">Public Videos & Watch</span>
-                    </div>
-                </div>
-                <!-- Spotify -->
-                <div class="platform-tile">
-                    <div class="tile-icon sp-color">
-                        <img src="icons/spotify.png" class="tile-icon-img" alt="Spotify">
-                    </div>
-                    <div class="tile-content">
-                        <h4>Spotify</h4>
-                        <span class="tile-label">Audio (Smart Match)</span>
-                    </div>
-                </div>
-            </div>
-            <div class="platforms-footer">
-                <p>✨ More platforms coming soon</p>
+            <div class="faq-list">
+                <details class="faq-item" open>
+                    <summary class="faq-q">How do I crop a landscape YouTube video into a 9:16 Short or Reel?</summary>
+                    <p class="faq-a">Pick <strong>9:16 (Shorts / Reels / TikTok)</strong> in the Aspect Ratio grid and keep <strong>Fill Screen (Crop to fit)</strong> selected. Dashed guides show the exact cropped region right over the video preview. Choose <strong>Fit Screen (Letterbox)</strong> instead if you want to keep the whole frame without cropping.</p>
+                </details>
+                <details class="faq-item">
+                    <summary class="faq-q">Why does playback speed appear separately from clip speed?</summary>
+                    <p class="faq-a">The <strong>Playback</strong> speed control under the video only changes how fast you preview while editing. <strong>Clip Speed</strong> inside <em>Advanced Settings</em> changes the speed of your downloaded file.</p>
+                </details>
+                <details class="faq-item">
+                    <summary class="faq-q">What are the default clip length and file size limits?</summary>
+                    <p class="faq-a">Trimmed video/audio clips are limited to <strong>10 minutes</strong>, GIFs are limited to <strong>30 seconds</strong>, full untrimmed downloads are limited to <strong>1 hour</strong>, and source downloads are capped at <strong>500 MB</strong>.</p>
+                </details>
+                <details class="faq-item">
+                    <summary class="faq-q">How long are finished clips kept on the server?</summary>
+                    <p class="faq-a">Finished files stay downloadable for about <strong>15 minutes</strong> by default so you can retry if needed. A background cleanup job deletes expired clips and temporary files automatically.</p>
+                </details>
+                <details class="faq-item">
+                    <summary class="faq-q">What is the difference between Exact timestamps and Fastest cut?</summary>
+                    <p class="faq-a"><strong>Exact timestamps</strong> re-encodes with FFmpeg so your clip begins and ends on the exact frame you selected (also used whenever crop, speed, fades, loudness normalization, or captions are enabled). <strong>Fastest cut</strong> copies the existing stream at the nearest keyframe for quicker exports.</p>
+                </details>
+                <details class="faq-item">
+                    <summary class="faq-q">How do burned-in captions and smart face-tracking work?</summary>
+                    <p class="faq-a">When a video includes subtitles, enable <strong>Burn-in styled captions</strong> in the sidebar to render Bold Shorts, Highlight Box, or Clean Minimal captions directly onto the clip. With a cropped aspect ratio (9:16, 1:1, or 4:5), <strong>Smart face-tracking crop</strong> follows the speaker&rsquo;s face and falls back to center framing if no face is detected.</p>
+                </details>
+                <details class="faq-item">
+                    <summary class="faq-q">Can RP Cut download private videos, live streams, or DRM-protected content?</summary>
+                    <p class="faq-a">No. RP Cut only processes <strong>public, non-DRM</strong> videos and audio links. Private accounts, login-gated videos, paywalled streams, and active live broadcasts are not supported.</p>
+                </details>
             </div>
         </section>
     </main>
 
-    <script src="script.js"></script>
+    <!-- Paste Video URL Modal -->
+    <div class="modal-backdrop hidden" id="url-modal" role="dialog" aria-modal="true" aria-labelledby="url-modal-title">
+        <div class="modal-card">
+            <div class="modal-head">
+                <div>
+                    <h2 id="url-modal-title" class="modal-title">Paste Video URL</h2>
+                    <p class="helper-text">Supports public YouTube, Instagram, Facebook, and Spotify links.</p>
+                </div>
+                <button type="button" id="close-url-modal-btn" class="icon-btn" aria-label="Close modal">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                        <path d="M18 6L6 18M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="modal-platforms" role="tablist" aria-label="Platform selector">
+                <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-platform="youtube">
+                    <img src="icons/youtube.png" alt="" width="16" height="16" class="tab-icon">
+                    <span>YouTube</span>
+                </button>
+                <button type="button" class="tab-btn" role="tab" aria-selected="false" data-platform="instagram">
+                    <img src="icons/instagram.png" alt="" width="16" height="16" class="tab-icon">
+                    <span>Instagram</span>
+                </button>
+                <button type="button" class="tab-btn" role="tab" aria-selected="false" data-platform="facebook">
+                    <img src="icons/facebook.png" alt="" width="16" height="16" class="tab-icon">
+                    <span>Facebook</span>
+                </button>
+                <button type="button" class="tab-btn" role="tab" aria-selected="false" data-platform="spotify">
+                    <img src="icons/spotify.png" alt="" width="16" height="16" class="tab-icon">
+                    <span>Spotify</span>
+                </button>
+            </div>
+
+            <div class="modal-input-row">
+                <div class="modal-url-box">
+                    <img id="detected-icon-img" src="icons/youtube.png" alt="" width="20" height="20">
+                    <input
+                        type="url"
+                        id="url-input"
+                        placeholder="https://youtube.com/watch?v=..."
+                        autocomplete="off"
+                        spellcheck="false"
+                        aria-label="Video URL"
+                    >
+                </div>
+                <button type="button" id="paste-btn" class="btn-secondary-sm">Paste</button>
+            </div>
+
+            <p class="modal-error hidden" id="modal-error" role="alert"></p>
+
+            <div class="modal-footer">
+                <button type="button" id="cancel-url-modal-btn" class="btn-secondary-sm">Cancel</button>
+                <button type="button" id="load-btn" class="btn-primary-sm">Load Video</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <span class="brand-mark brand-mark-sm" aria-hidden="true">RP</span>
+                <span>RP Cut — Video Cutter &amp; Downloader</span>
+            </div>
+            <nav class="footer-links" aria-label="Footer navigation">
+                <a href="#cutter">Video Cutter</a>
+                <a href="#how-it-works">How It Works</a>
+                <a href="#formats">Supported Formats</a>
+                <a href="#faq">FAQ</a>
+            </nav>
+            <p class="footer-note">
+                Files are automatically deleted after expiry. Only download media you have permission to use. Updated December 2026 &bull; Public, non-DRM media only.
+            </p>
+        </div>
+    </footer>
+
+    <script type="module" src="js/app.js"></script>
 </body>
 </html>

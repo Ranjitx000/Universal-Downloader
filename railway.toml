@@ -1,2 +1,8 @@
 [build]
 aptPackages = ["ffmpeg"]
+
+[deploy]
+healthcheckPath = "/health"
+healthcheckTimeout = 30
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 3

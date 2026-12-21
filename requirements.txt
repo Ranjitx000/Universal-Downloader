@@ -4,3 +4,8 @@ yt-dlp>=2023.10.13
 requests==2.31.0
 beautifulsoup4==4.12.2
 gunicorn==21.2.0
+numpy>=2.0.0
+Pillow>=10.0.0
+pysubs2>=1.7.0
+opencv-python-headless>=4.9.0
+mediapipe>=0.10.0

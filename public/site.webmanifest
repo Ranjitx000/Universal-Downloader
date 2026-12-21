@@ -1,0 +1,22 @@
+{
+  "name": "RP Cut — YouTube Video Cutter & Downloader",
+  "short_name": "RP Cut",
+  "description": "Trim public YouTube videos and export MP4, MKV, WebM, MP3, M4A, WAV, FLAC, or GIF clips with live 9:16 crop preview.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0F0F0F",
+  "theme_color": "#0F0F0F",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

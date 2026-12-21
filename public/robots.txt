@@ -1,0 +1,52 @@
+# RP Cut crawler policy (served dynamically by Flask when PUBLIC_BASE_URL is set)
+
+# General search crawlers
+User-agent: *
+Allow: /
+Disallow: /api/
+
+# AI search & citability crawlers (allowed so RP Cut can appear in search answers)
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /api/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /api/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /api/
+
+User-agent: Claude-User
+Allow: /
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /api/
+
+# AI training tokens (allowed by default; switch any entry to Disallow: / to opt out
+# of model training without affecting Google Search, ChatGPT Search, or Claude Search)
+User-agent: GPTBot
+Allow: /
+Disallow: /api/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /api/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /api/
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /api/
+
+User-agent: CCBot
+Allow: /
+Disallow: /api/
+
+# Replace https://example.com by setting PUBLIC_BASE_URL in the environment.
+Sitemap: https://example.com/sitemap.xml
