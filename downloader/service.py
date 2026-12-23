@@ -35,6 +35,7 @@ from .providers import (
     fetch_spotify_metadata,
     is_curl_cffi_available,
     is_youtube_url,
+    resolve_impersonate_target,
     sanitize_provider_error,
 )
 from .proxy import ProxyPool, is_bot_challenge_error, run_with_proxy_failover
@@ -212,7 +213,7 @@ class MediaService:
     ) -> dict[str, Any] | None:
         """Execute yt-dlp with proxy rotation, multi-client fallback, JS runtime, and browser cookies."""
         js_runtime = detect_js_runtime(self.settings.ytdlp_js_runtime)
-        use_impersonate = bool(self.settings.ytdlp_impersonate) and is_curl_cffi_available()
+        impersonate_target = resolve_impersonate_target(self.settings.ytdlp_impersonate)
 
         def _attempt(
             proxy_url: str | None,
@@ -229,8 +230,8 @@ class MediaService:
                 opts["cookiefile"] = effective_cookiefile
             if js_runtime:
                 opts.setdefault("js_runtimes", {js_runtime: {}})
-            if use_impersonate:
-                opts.setdefault("impersonate", self.settings.ytdlp_impersonate)
+            if impersonate_target is not None:
+                opts.setdefault("impersonate", impersonate_target)
             if is_youtube_url(url):
                 extra_args = build_youtube_extractor_args(
                     self.settings,

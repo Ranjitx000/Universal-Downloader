@@ -278,6 +278,24 @@ def is_curl_cffi_available() -> bool:
         return False
 
 
+def resolve_impersonate_target(target_name: str) -> Any | None:
+    """Return a validated yt-dlp ImpersonateTarget if supported, else None."""
+    cleaned = (target_name or "").strip().lower()
+    if not cleaned or not is_curl_cffi_available():
+        return None
+    try:
+        import yt_dlp
+        from yt_dlp.networking.impersonate import ImpersonateTarget
+
+        target = ImpersonateTarget.from_str(cleaned)
+        probe = yt_dlp.YoutubeDL({"quiet": True, "no_warnings": True})
+        if probe._impersonate_target_available(target):
+            return target
+    except Exception as exc:
+        logger.debug("Impersonate target '%s' unavailable: %s", cleaned, exc)
+    return None
+
+
 def build_youtube_extractor_args(
     settings: Settings,
     *,
