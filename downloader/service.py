@@ -230,6 +230,7 @@ class MediaService:
                 opts["cookiefile"] = effective_cookiefile
             if js_runtime:
                 opts.setdefault("js_runtimes", {js_runtime: {}})
+                opts.setdefault("remote_components", ["ejs:github"])
             if impersonate_target is not None:
                 opts.setdefault("impersonate", impersonate_target)
             if is_youtube_url(url):

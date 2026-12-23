@@ -226,6 +226,10 @@ def build_ytdlp_options(
         opts["proxy"] = proxy_url
     if cookiefile:
         opts["cookiefile"] = cookiefile
+    js_runtime = detect_js_runtime(settings.ytdlp_js_runtime)
+    if js_runtime:
+        opts.setdefault("js_runtimes", {js_runtime: {}})
+        opts.setdefault("remote_components", ["ejs:github"])
 
     if progress_hook is not None:
         opts["progress_hooks"] = [progress_hook]
