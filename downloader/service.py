@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import logging
 import os
 import threading
@@ -13,6 +14,7 @@ from typing import Any
 
 import yt_dlp
 
+from .browser import extract_cookies_with_browser, is_playwright_available
 from .cache import Singleflight, TTLCache
 from .captions_burner import build_styled_ass_file
 from .config import Settings
@@ -31,6 +33,7 @@ from .providers import (
     fetch_spotify_metadata,
     sanitize_provider_error,
 )
+from .proxy import ProxyPool, is_bot_challenge_error, run_with_proxy_failover
 from .reaper import CleanupReaper
 from .smart_crop import compute_smart_crop_expression
 from .subtitles import (
@@ -150,14 +153,37 @@ class MediaService:
             file_ttl_seconds=settings.file_ttl_seconds,
             interval_seconds=settings.reaper_interval_seconds,
         )
+        self.proxy_pool = ProxyPool.from_settings(settings)
+        self._configured_cookiefile = self._resolve_configured_cookiefile(settings)
         if settings.start_reaper:
             self.reaper.start()
+
+    @staticmethod
+    def _resolve_configured_cookiefile(settings: Settings) -> str | None:
+        if settings.ytdlp_cookiefile:
+            candidate = Path(settings.ytdlp_cookiefile)
+            if candidate.is_file():
+                return str(candidate)
+            logger.warning("Configured YTDLP_COOKIEFILE does not exist: %s", candidate)
+
+        if settings.ytdlp_cookies_b64:
+            try:
+                decoded = base64.b64decode(settings.ytdlp_cookies_b64, validate=True)
+                target = settings.download_dir / ".ytdlp_cookies.txt"
+                target.write_bytes(decoded)
+                return str(target)
+            except Exception as exc:
+                logger.warning("Invalid YTDLP_COOKIES_B64 value; ignoring: %s", exc)
+        return None
 
     def get_health(self) -> dict[str, Any]:
         return {
             "status": "ok",
             "ffmpeg": get_ffmpeg_path() is not None,
             "ffprobe": get_ffprobe_path() is not None,
+            "headless_browser": self.settings.headless_browser_enabled and is_playwright_available(),
+            "cookiefile_configured": self._configured_cookiefile is not None,
+            "proxies": self.proxy_pool.status_summary(),
             "active_jobs": self.job_store.active_count(),
             "limits": {
                 "max_clip_duration_seconds": self.settings.max_clip_duration_seconds,
@@ -167,6 +193,56 @@ class MediaService:
                 "file_ttl_seconds": self.settings.file_ttl_seconds,
             },
         }
+
+    def _extract_with_ytdlp(
+        self,
+        url: str,
+        base_opts: dict[str, Any],
+        *,
+        download: bool = False,
+        browser_fallback_url: str | None = None,
+    ) -> dict[str, Any] | None:
+        """Execute yt-dlp with proxy IP rotation and headless browser cookie fallback."""
+        def _attempt(proxy_url: str | None, cookiefile: str | None = None) -> dict[str, Any] | None:
+            opts = dict(base_opts)
+            opts.setdefault("user_agent", self.settings.browser_user_agent)
+            if proxy_url:
+                opts["proxy"] = proxy_url
+            effective_cookiefile = cookiefile or self._configured_cookiefile
+            if effective_cookiefile:
+                opts["cookiefile"] = effective_cookiefile
+            with yt_dlp.YoutubeDL(opts) as ydl:
+                extracted = ydl.extract_info(url, download=download)
+                if extracted and "entries" in extracted and extracted["entries"]:
+                    extracted = extracted["entries"][0]
+                return extracted
+
+        try:
+            return run_with_proxy_failover(
+                self.proxy_pool,
+                lambda proxy_url: _attempt(proxy_url),
+                max_retries=self.settings.proxy_max_retries,
+            )
+        except Exception as exc:
+            if not self.settings.headless_browser_enabled or not is_bot_challenge_error(exc):
+                raise
+
+            target = browser_fallback_url or url
+            proxy_url = self.proxy_pool.acquire() if self.proxy_pool.has_proxies else None
+            cookie_path = extract_cookies_with_browser(
+                target,
+                settings=self.settings,
+                proxy_url=proxy_url,
+            )
+            if cookie_path is None:
+                raise
+            try:
+                return _attempt(proxy_url, cookiefile=str(cookie_path))
+            finally:
+                try:
+                    cookie_path.unlink(missing_ok=True)
+                except OSError:
+                    pass
 
     def _normalize_info(self, info: dict[str, Any], validated_url: ValidatedUrl) -> dict[str, Any]:
         duration = info.get("duration")
@@ -236,7 +312,10 @@ class MediaService:
                 return cached_inner
 
             if validated_url.platform == "spotify":
-                meta = fetch_spotify_metadata(validated_url.url, settings=self.settings)
+                spotify_kwargs: dict[str, Any] = {"settings": self.settings}
+                if self.proxy_pool.has_proxies:
+                    spotify_kwargs["proxy_pool"] = self.proxy_pool
+                meta = fetch_spotify_metadata(validated_url.url, **spotify_kwargs)
                 if not meta:
                     raise RuntimeError("Could not resolve metadata for that Spotify link.")
                 display_title = (
@@ -266,12 +345,9 @@ class MediaService:
                 "skip_download": True,
                 "socket_timeout": self.settings.yt_dlp_socket_timeout,
             }
-            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-                info = ydl.extract_info(validated_url.url, download=False)
-                if info and "entries" in info and info["entries"]:
-                    info = info["entries"][0]
-                if not info:
-                    raise RuntimeError("No media metadata found.")
+            info = self._extract_with_ytdlp(validated_url.url, ydl_opts, download=False)
+            if not info:
+                raise RuntimeError("No media metadata found.")
 
             result = self._normalize_info(info, validated_url)
             self.info_cache.set(cache_key, result)
@@ -282,13 +358,16 @@ class MediaService:
 
     def fetch_timeline_preview(self, validated_url: ValidatedUrl) -> dict[str, Any]:
         """Generate or retrieve cached waveform/filmstrip using a dedicated bulkhead pool."""
+        preview_kwargs: dict[str, Any] = {
+            "settings": self.settings,
+            "preview_store": self.preview_store,
+            "ffmpeg_threads": self.settings.ffmpeg_threads,
+        }
+        if self.proxy_pool.has_proxies:
+            preview_kwargs["proxy_pool"] = self.proxy_pool
+
         if validated_url.platform == "spotify":
-            return generate_timeline_preview(
-                validated_url,
-                settings=self.settings,
-                preview_store=self.preview_store,
-                ffmpeg_threads=self.settings.ffmpeg_threads,
-            )
+            return generate_timeline_preview(validated_url, **preview_kwargs)
 
         key = preview_cache_key(validated_url)
         cached = self.preview_store.get(key)
@@ -302,9 +381,7 @@ class MediaService:
             future = self.preview_executor.submit(
                 generate_timeline_preview,
                 validated_url,
-                settings=self.settings,
-                preview_store=self.preview_store,
-                ffmpeg_threads=self.settings.ffmpeg_threads,
+                **preview_kwargs,
             )
             return future.result()
 
@@ -331,13 +408,15 @@ class MediaService:
             cached_inner = self.subtitle_content_cache.get(cache_key)
             if cached_inner is not None:
                 return tuple(cached_inner)
-            result = download_subtitle_content(
-                validated_url.url,
-                lang=lang,
-                fmt=fmt,
-                settings=self.settings,
-                auto=auto,
-            )
+            sub_kwargs: dict[str, Any] = {
+                "lang": lang,
+                "fmt": fmt,
+                "settings": self.settings,
+                "auto": auto,
+            }
+            if self.proxy_pool.has_proxies:
+                sub_kwargs["proxy_pool"] = self.proxy_pool
+            result = download_subtitle_content(validated_url.url, **sub_kwargs)
             self.subtitle_content_cache.set(cache_key, result)
             return result
 
@@ -368,10 +447,7 @@ class MediaService:
                 "skip_download": True,
                 "socket_timeout": self.settings.yt_dlp_socket_timeout,
             }
-            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-                info = ydl.extract_info(validated_url.url, download=False)
-                if info and "entries" in info and info["entries"]:
-                    info = info["entries"][0]
+            info = self._extract_with_ytdlp(validated_url.url, ydl_opts, download=False)
             tracks = extract_subtitle_tracks(info or {})
             self.subtitle_tracks_cache.set(cache_key, tracks)
             return tracks
@@ -541,7 +617,10 @@ class MediaService:
                     progress=10,
                     stage_message="Resolving Spotify track metadata...",
                 )
-                spotify_meta = fetch_spotify_metadata(target_url, settings=self.settings)
+                spotify_kwargs: dict[str, Any] = {"settings": self.settings}
+                if self.proxy_pool.has_proxies:
+                    spotify_kwargs["proxy_pool"] = self.proxy_pool
+                spotify_meta = fetch_spotify_metadata(target_url, **spotify_kwargs)
                 if not spotify_meta:
                     raise ValidationError("Could not resolve metadata for that Spotify URL.")
                 artist = spotify_meta.get("artist", "")
@@ -581,10 +660,7 @@ class MediaService:
                         "skip_download": True,
                         "socket_timeout": self.settings.yt_dlp_socket_timeout,
                     }
-                    with yt_dlp.YoutubeDL(info_opts) as ydl:
-                        raw_meta = ydl.extract_info(target_url, download=False)
-                        if raw_meta and "entries" in raw_meta and raw_meta["entries"]:
-                            raw_meta = raw_meta["entries"][0]
+                    raw_meta = self._extract_with_ytdlp(target_url, info_opts, download=False)
                     if raw_meta:
                         meta = self._normalize_info(raw_meta, spec.validated_url)
                         self.info_cache.set(info_key, meta)
@@ -704,8 +780,7 @@ class MediaService:
                         force_keyframes_at_cuts=force_keyframes_during_dl,
                         extract_audio_postprocessor=extract_during_dl,
                     )
-                    with yt_dlp.YoutubeDL(range_opts) as ydl:
-                        info = ydl.extract_info(target_url, download=True)
+                    info = self._extract_with_ytdlp(target_url, range_opts, download=True)
                     range_download_succeeded = _find_output_file(download_dir, source_prefix, source_ext) is not None
                 except Exception as exc:
                     logger.warning(
@@ -725,8 +800,7 @@ class MediaService:
                     progress_hook=progress_hook,
                     extract_audio_postprocessor=extract_during_dl,
                 )
-                with yt_dlp.YoutubeDL(full_opts) as ydl:
-                    info = ydl.extract_info(target_url, download=True)
+                info = self._extract_with_ytdlp(target_url, full_opts, download=True)
 
             if info and "entries" in info and info["entries"]:
                 info = info["entries"][0]

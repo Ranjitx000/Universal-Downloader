@@ -9,14 +9,16 @@ from urllib.parse import urljoin
 import requests
 from bs4 import BeautifulSoup
 
+from .browser import fetch_page_with_browser
 from .config import Settings
+from .proxy import ProxyPool, to_requests_proxies
 from .validation import ValidationError, validate_media_url
 
 logger = logging.getLogger(__name__)
 
 DEFAULT_USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36"
 )
 
 
@@ -40,15 +42,19 @@ def fetch_spotify_metadata(
     settings: Settings,
     max_redirects: int = 3,
     session: requests.Session | None = None,
+    proxy_pool: ProxyPool | None = None,
 ) -> dict[str, Any] | None:
     """Safely fetch public track metadata from an allowlisted Spotify URL.
 
     Redirects are handled manually so every hop is re-validated against the
-    Spotify host allowlist and public-IP SSRF checks.
+    Spotify host allowlist and public-IP SSRF checks. Uses outbound proxy rotation
+    when configured and falls back to headless Chromium if blocked.
     """
     current_url = url
     http = session or requests
-    headers = {"User-Agent": DEFAULT_USER_AGENT, "Accept-Language": "en-US,en;q=0.9"}
+    headers = {"User-Agent": settings.browser_user_agent, "Accept-Language": "en-US,en;q=0.9"}
+    proxy_url = proxy_pool.acquire() if proxy_pool and proxy_pool.has_proxies else None
+    last_validated_url = url
 
     for _ in range(max_redirects + 1):
         try:
@@ -57,21 +63,29 @@ def fetch_spotify_metadata(
                 allowed_platforms=frozenset({"spotify"}),
                 check_dns=not settings.allow_unsafe_local_dns,
             )
+            last_validated_url = validated.url
         except ValidationError as exc:
             logger.warning("Blocked Spotify URL hop: %s", exc)
             return None
 
+        req_kwargs: dict[str, Any] = {
+            "headers": headers,
+            "timeout": (5, 10),
+            "allow_redirects": False,
+            "stream": True,
+        }
+        proxies = to_requests_proxies(proxy_url)
+        if proxies is not None:
+            req_kwargs["proxies"] = proxies
+
         try:
-            response = http.get(
-                validated.url,
-                headers=headers,
-                timeout=(5, 10),
-                allow_redirects=False,
-                stream=True,
-            )
+            response = http.get(validated.url, **req_kwargs)
         except requests.RequestException as exc:
             logger.error("Spotify fetch error: %s", exc)
-            return None
+            if proxy_pool and proxy_url:
+                proxy_pool.mark_failed(proxy_url)
+                proxy_url = proxy_pool.acquire(exclude={proxy_url})
+            break
 
         try:
             if response.status_code in {301, 302, 303, 307, 308}:
@@ -82,13 +96,31 @@ def fetch_spotify_metadata(
                 continue
 
             if response.status_code != 200:
-                return None
+                if proxy_pool and proxy_url and response.status_code in {403, 429, 502, 503}:
+                    proxy_pool.mark_failed(proxy_url)
+                    proxy_url = proxy_pool.acquire(exclude={proxy_url})
+                break
 
             html = _read_bounded_text(response, settings.spotify_max_bytes)
         finally:
             response.close()
 
-        return parse_spotify_html(html)
+        if proxy_pool and proxy_url:
+            proxy_pool.mark_success(proxy_url)
+        parsed = parse_spotify_html(html)
+        if parsed is not None:
+            return parsed
+        break
+
+    # Headless browser fallback for bot-challenged or JS-rendered Spotify pages
+    if settings.headless_browser_enabled:
+        page = fetch_page_with_browser(
+            last_validated_url,
+            settings=settings,
+            proxy_url=proxy_url,
+        )
+        if page is not None and page.html:
+            return parse_spotify_html(page.html)
 
     return None
 
@@ -170,6 +202,8 @@ def build_ytdlp_options(
     use_download_range: tuple[float, float] | None = None,
     force_keyframes_at_cuts: bool = False,
     extract_audio_postprocessor: bool = True,
+    proxy_url: str | None = None,
+    cookiefile: str | None = None,
 ) -> dict[str, Any]:
     """Construct hardened yt-dlp options dictionary."""
     opts: dict[str, Any] = {
@@ -180,12 +214,17 @@ def build_ytdlp_options(
         "ffmpeg_location": ffmpeg_path,
         "concurrent_fragment_downloads": 4,
         "restrictfilenames": True,
-        "user_agent": DEFAULT_USER_AGENT,
+        "user_agent": settings.browser_user_agent,
         "retries": 3,
         "fragment_retries": 3,
         "socket_timeout": settings.yt_dlp_socket_timeout,
         "max_filesize": settings.max_file_size_bytes,
     }
+
+    if proxy_url:
+        opts["proxy"] = proxy_url
+    if cookiefile:
+        opts["cookiefile"] = cookiefile
 
     if progress_hook is not None:
         opts["progress_hooks"] = [progress_hook]
@@ -223,6 +262,13 @@ def sanitize_provider_error(exc: Exception) -> str:
     """Map raw yt-dlp/network exceptions to safe user-facing messages."""
     raw = str(exc)
     lowered = raw.lower()
+    if (
+        "not a bot" in lowered
+        or "captcha" in lowered
+        or "too many requests" in lowered
+        or "429" in lowered
+    ):
+        return "The platform temporarily blocked this request with an anti-bot check. Please try again shortly."
     if "private" in lowered or "sign in" in lowered or "login" in lowered:
         return "This media is private or requires login and cannot be downloaded."
     if "age" in lowered and ("restricted" in lowered or "confirm" in lowered):

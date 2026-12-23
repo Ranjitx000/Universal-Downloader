@@ -135,6 +135,58 @@ class Settings:
     )
     start_reaper: bool = True
 
+    # Outbound reverse-proxy / IP rotation & headless browser
+    outbound_proxies: tuple[str, ...] = field(
+        default_factory=lambda: (
+            _env_csv("OUTBOUND_PROXIES")
+            or _env_csv("PROXY_URLS")
+            or (
+                (os.environ.get("REVERSE_PROXY_URL", "").strip() or os.environ.get("PROXY_URL", "").strip(),)
+                if (os.environ.get("REVERSE_PROXY_URL", "").strip() or os.environ.get("PROXY_URL", "").strip())
+                else ()
+            )
+        )
+    )
+    proxy_rotation_strategy: str = field(
+        default_factory=lambda: (os.environ.get("PROXY_ROTATION_STRATEGY", "round_robin").strip().lower() or "round_robin")
+    )
+    proxy_cooldown_seconds: int = field(
+        default_factory=lambda: _env_int("PROXY_COOLDOWN_SECONDS", 60, minimum=0)
+    )
+    proxy_max_retries: int = field(
+        default_factory=lambda: _env_int("PROXY_MAX_RETRIES", 2, minimum=0)
+    )
+    headless_browser_enabled: bool = field(
+        default_factory=lambda: _env_bool("HEADLESS_BROWSER_ENABLED", True)
+    )
+    headless_browser_fallback_only: bool = field(
+        default_factory=lambda: _env_bool("HEADLESS_BROWSER_FALLBACK_ONLY", True)
+    )
+    headless_browser_timeout_ms: int = field(
+        default_factory=lambda: _env_int("HEADLESS_BROWSER_TIMEOUT_MS", 25000, minimum=3000)
+    )
+    browser_user_agent: str = field(
+        default_factory=lambda: (
+            os.environ.get("BROWSER_USER_AGENT", "").strip()
+            or (
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36"
+            )
+        )
+    )
+    ytdlp_cookiefile: str = field(
+        default_factory=lambda: (
+            os.environ.get("YTDLP_COOKIEFILE", "").strip()
+            or os.environ.get("YOUTUBE_COOKIEFILE", "").strip()
+        )
+    )
+    ytdlp_cookies_b64: str = field(
+        default_factory=lambda: (
+            os.environ.get("YTDLP_COOKIES_B64", "").strip()
+            or os.environ.get("YOUTUBE_COOKIES_B64", "").strip()
+        )
+    )
+
     @classmethod
     def from_env(cls, **overrides) -> "Settings":
         return cls(**overrides)

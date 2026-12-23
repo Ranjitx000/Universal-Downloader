@@ -19,6 +19,7 @@ from PIL import Image, ImageOps
 from .cache import Singleflight
 from .config import Settings
 from .media import analyze_media, get_ffmpeg_path, is_path_within
+from .proxy import ProxyPool, run_with_proxy_failover
 from .validation import ValidatedUrl
 
 logger = logging.getLogger(__name__)
@@ -284,6 +285,7 @@ def generate_timeline_preview(
     preview_store: TimelinePreviewStore,
     ffmpeg_threads: int | None = None,
     singleflight: Singleflight | None = None,
+    proxy_pool: ProxyPool | None = None,
 ) -> dict[str, Any]:
     """Build (or return cached) real waveform + stitched JPEG filmstrip preview."""
     empty_response: dict[str, Any] = {
@@ -320,31 +322,43 @@ def generate_timeline_preview(
             out_tmpl = str(tmp_path / "preview.%(ext)s")
 
             # Grab a single tiny low-res stream (<= 240p) for both audio waveform & thumbnail frames.
-            ydl_opts: dict[str, Any] = {
-                "outtmpl": out_tmpl,
-                "format": "worst[height<=240][ext=mp4]/worst[height<=240]/worst[ext=mp4]/worst",
-                "quiet": True,
-                "no_warnings": True,
-                "noplaylist": True,
-                "ffmpeg_location": ffmpeg_path,
-                "restrictfilenames": True,
-                "user_agent": PREVIEW_USER_AGENT,
-                "socket_timeout": settings.yt_dlp_socket_timeout,
-                "max_filesize": PREVIEW_MAX_FILE_BYTES,
-                "retries": 2,
-            }
+            def _fetch_preview(proxy_url: str | None) -> bool:
+                ydl_opts: dict[str, Any] = {
+                    "outtmpl": out_tmpl,
+                    "format": "worst[height<=240][ext=mp4]/worst[height<=240]/worst[ext=mp4]/worst",
+                    "quiet": True,
+                    "no_warnings": True,
+                    "noplaylist": True,
+                    "ffmpeg_location": ffmpeg_path,
+                    "restrictfilenames": True,
+                    "user_agent": settings.browser_user_agent,
+                    "socket_timeout": settings.yt_dlp_socket_timeout,
+                    "max_filesize": PREVIEW_MAX_FILE_BYTES,
+                    "retries": 2,
+                }
+                if proxy_url:
+                    ydl_opts["proxy"] = proxy_url
 
-            try:
                 with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                     info = ydl.extract_info(validated_url.url, download=False)
                     if info and "entries" in info and info["entries"]:
                         info = info["entries"][0]
                     if not info or info.get("is_live"):
-                        return empty_response
+                        return False
                     raw_dur = info.get("duration")
                     if isinstance(raw_dur, (int, float)) and raw_dur > settings.max_preview_duration_seconds:
-                        return empty_response
+                        return False
                     ydl.download([validated_url.url])
+                    return True
+
+            try:
+                should_continue = run_with_proxy_failover(
+                    proxy_pool,
+                    _fetch_preview,
+                    max_retries=settings.proxy_max_retries,
+                )
+                if not should_continue:
+                    return empty_response
             except Exception as exc:
                 logger.warning("Timeline preview download skipped: %s", exc)
                 return empty_response

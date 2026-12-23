@@ -12,6 +12,7 @@ from typing import Any
 import yt_dlp
 
 from .config import Settings
+from .proxy import ProxyPool, run_with_proxy_failover
 from .validation import ValidationError
 
 logger = logging.getLogger(__name__)
@@ -174,6 +175,7 @@ def download_subtitle_content(
     fmt: str,
     settings: Settings,
     auto: bool | None = None,
+    proxy_pool: ProxyPool | None = None,
 ) -> tuple[str, str, str, bool]:
     """Fetch subtitle text via yt-dlp into an isolated temp directory.
 
@@ -187,23 +189,34 @@ def download_subtitle_content(
         want_manual = True if auto is None else not auto
         want_auto = True if auto is None else bool(auto)
 
-        ydl_opts: dict[str, Any] = {
-            "quiet": True,
-            "no_warnings": True,
-            "noplaylist": True,
-            "skip_download": True,
-            "writesubtitles": want_manual,
-            "writeautomaticsub": want_auto,
-            "subtitleslangs": [safe_lang],
-            "subtitlesformat": f"{safe_fmt}/vtt/srt/best",
-            "outtmpl": str(tmp_path / "caption.%(ext)s"),
-            "socket_timeout": settings.yt_dlp_socket_timeout,
-        }
+        def _fetch(proxy_url: str | None):
+            ydl_opts: dict[str, Any] = {
+                "quiet": True,
+                "no_warnings": True,
+                "noplaylist": True,
+                "skip_download": True,
+                "writesubtitles": want_manual,
+                "writeautomaticsub": want_auto,
+                "subtitleslangs": [safe_lang],
+                "subtitlesformat": f"{safe_fmt}/vtt/srt/best",
+                "outtmpl": str(tmp_path / "caption.%(ext)s"),
+                "socket_timeout": settings.yt_dlp_socket_timeout,
+                "user_agent": settings.browser_user_agent,
+            }
+            if proxy_url:
+                ydl_opts["proxy"] = proxy_url
 
-        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-            info = ydl.extract_info(url, download=True)
-            if info and "entries" in info and info["entries"]:
-                info = info["entries"][0]
+            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+                extracted = ydl.extract_info(url, download=True)
+                if extracted and "entries" in extracted and extracted["entries"]:
+                    extracted = extracted["entries"][0]
+                return extracted
+
+        info = run_with_proxy_failover(
+            proxy_pool,
+            _fetch,
+            max_retries=settings.proxy_max_retries,
+        )
 
         candidates = sorted(
             p for p in tmp_path.iterdir()
