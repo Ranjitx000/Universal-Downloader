@@ -1,6 +1,8 @@
 flask==3.0.0
 flask-cors==4.0.0
-yt-dlp>=2023.10.13
+yt-dlp>=2025.05.22
+curl_cffi>=0.7.0
+bgutil-ytdlp-pot-provider>=0.7.0
 requests==2.31.0
 beautifulsoup4==4.12.2
 gunicorn==21.2.0

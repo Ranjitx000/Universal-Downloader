@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import shutil
 from typing import Any, Callable
 from urllib.parse import urljoin
 
@@ -258,12 +259,56 @@ def build_ytdlp_options(
     return opts
 
 
+def detect_js_runtime(preferred: str = "") -> str | None:
+    """Return an available JS runtime name for yt-dlp challenge solving."""
+    candidates = [preferred] if preferred else ["deno", "node"]
+    for name in candidates:
+        cleaned = (name or "").strip().lower()
+        if cleaned and shutil.which(cleaned):
+            return cleaned
+    return None
+
+
+def is_curl_cffi_available() -> bool:
+    """Return True if curl_cffi is installed for TLS fingerprint impersonation."""
+    try:
+        import curl_cffi  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
+def build_youtube_extractor_args(
+    settings: Settings,
+    *,
+    player_clients: str | None = None,
+) -> dict[str, Any]:
+    """Build yt-dlp extractor_args for YouTube multi-client and PO token providers."""
+    extractor_args: dict[str, Any] = {}
+    if player_clients and player_clients != "default":
+        clients = [c.strip() for c in player_clients.split(",") if c.strip()]
+        if clients:
+            extractor_args["youtube"] = {"player_client": clients}
+    if settings.ytdlp_pot_base_url:
+        extractor_args["youtubepot-bgutilhttp"] = {
+            "base_url": [settings.ytdlp_pot_base_url],
+        }
+    return extractor_args
+
+
+def is_youtube_url(url: str) -> bool:
+    """Return True if the URL appears to target YouTube."""
+    lowered = (url or "").lower()
+    return any(host in lowered for host in ("youtube.com", "youtu.be", "youtube-nocookie.com"))
+
+
 def sanitize_provider_error(exc: Exception) -> str:
     """Map raw yt-dlp/network exceptions to safe user-facing messages."""
     raw = str(exc)
     lowered = raw.lower()
     if (
         "not a bot" in lowered
+        or "confirm you" in lowered
         or "captcha" in lowered
         or "too many requests" in lowered
         or "429" in lowered

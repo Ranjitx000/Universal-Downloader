@@ -29,8 +29,12 @@ from .media import (
     trim_media,
 )
 from .providers import (
+    build_youtube_extractor_args,
     build_ytdlp_options,
+    detect_js_runtime,
     fetch_spotify_metadata,
+    is_curl_cffi_available,
+    is_youtube_url,
     sanitize_provider_error,
 )
 from .proxy import ProxyPool, is_bot_challenge_error, run_with_proxy_failover
@@ -183,6 +187,10 @@ class MediaService:
             "ffprobe": get_ffprobe_path() is not None,
             "headless_browser": self.settings.headless_browser_enabled and is_playwright_available(),
             "cookiefile_configured": self._configured_cookiefile is not None,
+            "js_runtime": detect_js_runtime(self.settings.ytdlp_js_runtime),
+            "curl_cffi_available": is_curl_cffi_available(),
+            "pot_provider_configured": bool(self.settings.ytdlp_pot_base_url),
+            "player_client_profiles": list(self.settings.ytdlp_player_client_profiles),
             "proxies": self.proxy_pool.status_summary(),
             "active_jobs": self.job_store.active_count(),
             "limits": {
@@ -202,8 +210,16 @@ class MediaService:
         download: bool = False,
         browser_fallback_url: str | None = None,
     ) -> dict[str, Any] | None:
-        """Execute yt-dlp with proxy IP rotation and headless browser cookie fallback."""
-        def _attempt(proxy_url: str | None, cookiefile: str | None = None) -> dict[str, Any] | None:
+        """Execute yt-dlp with proxy rotation, multi-client fallback, JS runtime, and browser cookies."""
+        js_runtime = detect_js_runtime(self.settings.ytdlp_js_runtime)
+        use_impersonate = bool(self.settings.ytdlp_impersonate) and is_curl_cffi_available()
+
+        def _attempt(
+            proxy_url: str | None,
+            *,
+            cookiefile: str | None = None,
+            player_clients: str | None = None,
+        ) -> dict[str, Any] | None:
             opts = dict(base_opts)
             opts.setdefault("user_agent", self.settings.browser_user_agent)
             if proxy_url:
@@ -211,38 +227,71 @@ class MediaService:
             effective_cookiefile = cookiefile or self._configured_cookiefile
             if effective_cookiefile:
                 opts["cookiefile"] = effective_cookiefile
+            if js_runtime:
+                opts.setdefault("js_runtimes", {js_runtime: {}})
+            if use_impersonate:
+                opts.setdefault("impersonate", self.settings.ytdlp_impersonate)
+            if is_youtube_url(url):
+                extra_args = build_youtube_extractor_args(
+                    self.settings,
+                    player_clients=player_clients,
+                )
+                if extra_args:
+                    merged_args = dict(opts.get("extractor_args") or {})
+                    for key, value in extra_args.items():
+                        merged_args[key] = value
+                    opts["extractor_args"] = merged_args
             with yt_dlp.YoutubeDL(opts) as ydl:
                 extracted = ydl.extract_info(url, download=download)
                 if extracted and "entries" in extracted and extracted["entries"]:
                     extracted = extracted["entries"][0]
                 return extracted
 
-        try:
-            return run_with_proxy_failover(
-                self.proxy_pool,
-                lambda proxy_url: _attempt(proxy_url),
-                max_retries=self.settings.proxy_max_retries,
-            )
-        except Exception as exc:
-            if not self.settings.headless_browser_enabled or not is_bot_challenge_error(exc):
-                raise
+        profiles = (
+            self.settings.ytdlp_player_client_profiles
+            if is_youtube_url(url) and self.settings.ytdlp_player_client_profiles
+            else ("default",)
+        )
+        last_exc: Exception | None = None
 
-            target = browser_fallback_url or url
-            proxy_url = self.proxy_pool.acquire() if self.proxy_pool.has_proxies else None
-            cookie_path = extract_cookies_with_browser(
-                target,
-                settings=self.settings,
-                proxy_url=proxy_url,
-            )
-            if cookie_path is None:
-                raise
+        for idx, profile in enumerate(profiles):
             try:
-                return _attempt(proxy_url, cookiefile=str(cookie_path))
-            finally:
-                try:
-                    cookie_path.unlink(missing_ok=True)
-                except OSError:
-                    pass
+                return run_with_proxy_failover(
+                    self.proxy_pool,
+                    lambda proxy_url, p=profile: _attempt(proxy_url, player_clients=p),
+                    max_retries=self.settings.proxy_max_retries,
+                )
+            except Exception as exc:
+                last_exc = exc
+                if not is_bot_challenge_error(exc):
+                    raise
+                if idx + 1 < len(profiles):
+                    logger.info(
+                        "YouTube bot challenge on profile '%s'; trying fallback player_client '%s'",
+                        profile,
+                        profiles[idx + 1],
+                    )
+
+        assert last_exc is not None
+        if not self.settings.headless_browser_enabled or not is_bot_challenge_error(last_exc):
+            raise last_exc
+
+        target = browser_fallback_url or url
+        proxy_url = self.proxy_pool.acquire() if self.proxy_pool.has_proxies else None
+        cookie_path = extract_cookies_with_browser(
+            target,
+            settings=self.settings,
+            proxy_url=proxy_url,
+        )
+        if cookie_path is None:
+            raise last_exc
+        try:
+            return _attempt(proxy_url, cookiefile=str(cookie_path), player_clients=profiles[-1])
+        finally:
+            try:
+                cookie_path.unlink(missing_ok=True)
+            except OSError:
+                pass
 
     def _normalize_info(self, info: dict[str, Any], validated_url: ValidatedUrl) -> dict[str, Any]:
         duration = info.get("duration")

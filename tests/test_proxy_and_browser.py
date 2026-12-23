@@ -227,6 +227,7 @@ def test_service_ytdlp_bot_challenge_triggers_browser_cookies_and_cleans_up(tmp_
         start_reaper=False,
         allow_unsafe_local_dns=True,
         outbound_proxies=("http://198.51.100.30:8080", "http://198.51.100.31:8080"),
+        ytdlp_player_client_profiles=("default",),
     )
     svc = MediaService(cfg)
     cookie_path = tmp_path / "temp_cookies.txt"
@@ -337,3 +338,52 @@ def test_configured_base64_cookies_are_passed_to_ytdlp(tmp_path):
     assert info["title"] == "Cookie Video"
     assert svc.get_health()["cookiefile_configured"] is True
     assert Path(seen_opts[0]["cookiefile"]).read_text(encoding="utf-8") == raw_cookies
+
+
+def test_service_ytdlp_player_client_fallback_and_pot_provider(tmp_path):
+    cfg = Settings.from_env(
+        download_dir=tmp_path,
+        start_reaper=False,
+        allow_unsafe_local_dns=True,
+        headless_browser_enabled=False,
+        ytdlp_player_client_profiles=("default", "android,web"),
+        ytdlp_pot_base_url="http://127.0.0.1:4416",
+    )
+    svc = MediaService(cfg)
+    seen_opts: list[dict] = []
+
+    class FakeYDL:
+        def __init__(self, opts):
+            seen_opts.append(dict(opts))
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def extract_info(self, url, download=False):
+            extra = seen_opts[-1].get("extractor_args") or {}
+            if "youtube" not in extra:
+                raise RuntimeError("Sign in to confirm you’re not a bot.")
+            return {"id": "3ZIzDuYaA6M", "title": "Fallback Client Video", "duration": 25}
+
+    validated = validate_media_url("https://www.youtube.com/watch?v=3ZIzDuYaA6M", check_dns=False)
+    try:
+        with patch("downloader.service.yt_dlp.YoutubeDL", side_effect=FakeYDL):
+            info = svc.fetch_info(validated)
+    finally:
+        svc.executor.shutdown(wait=False)
+        svc.preview_executor.shutdown(wait=False)
+
+    assert info["title"] == "Fallback Client Video"
+    assert len(seen_opts) == 2
+    assert seen_opts[0]["extractor_args"]["youtubepot-bgutilhttp"] == {
+        "base_url": ["http://127.0.0.1:4416"]
+    }
+    assert seen_opts[1]["extractor_args"]["youtube"] == {
+        "player_client": ["android", "web"]
+    }
+    health = svc.get_health()
+    assert health["pot_provider_configured"] is True
+    assert health["player_client_profiles"] == ["default", "android,web"]

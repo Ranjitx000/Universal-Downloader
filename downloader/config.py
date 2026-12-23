@@ -186,6 +186,24 @@ class Settings:
             or os.environ.get("YOUTUBE_COOKIES_B64", "").strip()
         )
     )
+    ytdlp_player_client_profiles: tuple[str, ...] = field(
+        default_factory=lambda: (
+            _env_csv("YTDLP_PLAYER_CLIENTS")
+            or (
+                "default",
+                "android,web",
+                "tv_embedded,web_safari",
+                "web_embedded,mweb",
+            )
+        )
+    )
+    ytdlp_pot_base_url: str = field(default_factory=lambda: _env_base_url("YTDLP_POT_BASE_URL"))
+    ytdlp_impersonate: str = field(
+        default_factory=lambda: os.environ.get("YTDLP_IMPERSONATE", "chrome").strip().lower()
+    )
+    ytdlp_js_runtime: str = field(
+        default_factory=lambda: os.environ.get("YTDLP_JS_RUNTIME", "").strip().lower()
+    )
 
     @classmethod
     def from_env(cls, **overrides) -> "Settings":
